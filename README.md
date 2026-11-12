@@ -1,12 +1,13 @@
 # Grafana en Minikube con Deployment y ReplicaSet
 
-Despliegue de **Grafana** en un cluster local de **Minikube**, usando un **Deployment** (que gestiona un **ReplicaSet** de 3 pods) y un **Service NodePort** para exponerlo vía web.
+Despliegue de **Grafana** en un cluster local de **Minikube**, usando un **Deployment** (que gestiona un **ReplicaSet**), un **HorizontalPodAutoscaler** (mínimo 2, máximo 5 pods) y un **Service NodePort** para exponerlo vía web.
 
 ## Estructura
 
 ```
 k8s/
-├── grafana-deployment.yaml   # Deployment con 3 réplicas
+├── grafana-deployment.yaml   # Deployment (arranca con 2 réplicas)
+├── grafana-hpa.yaml          # Autoescalado: mínimo 2, máximo 5 pods
 └── grafana-service.yaml      # Service NodePort (puerto 30300)
 ```
 
@@ -25,25 +26,31 @@ minikube start --driver=docker
 kubectl get nodes
 ```
 
-### 2. Desplegar Grafana
+### 2. Activar métricas (necesario para el autoescalado)
 
 ```bash
-kubectl apply -f k8s/grafana-deployment.yaml
-kubectl apply -f k8s/grafana-service.yaml
+minikube addons enable metrics-server
 ```
 
-### 3. Verificar Deployment, ReplicaSet y Pods
+### 3. Desplegar Grafana
+
+```bash
+kubectl apply -f k8s/
+```
+
+### 4. Verificar Deployment, ReplicaSet, Pods y HPA
 
 ```bash
 kubectl get deployments
 kubectl get rs
 kubectl get pods -o wide
 kubectl get svc
+kubectl get hpa
 ```
 
-El Deployment `grafana` crea automáticamente un ReplicaSet (`grafana-xxxxxxx`) que mantiene 3 pods en ejecución.
+El Deployment `grafana` crea automáticamente un ReplicaSet (`grafana-xxxxxxx`). El HPA mantiene entre 2 y 5 pods según el uso de CPU.
 
-### 4. Exponer a la web
+### 5. Exponer a la web
 
 ```bash
 minikube service grafana-svc
@@ -72,12 +79,23 @@ kubectl delete pod <nombre-de-un-pod>
 kubectl get pods
 ```
 
-### Escalado
+### Autoescalado (HPA: mínimo 2, máximo 5)
 
 ```bash
-kubectl scale deployment grafana --replicas=5
-kubectl get rs
-kubectl get pods
+kubectl get hpa
+```
+
+Generar carga para que el HPA cree más pods:
+
+```bash
+kubectl run carga --image=busybox --restart=Never -- /bin/sh -c "while true; do wget -q -O- http://grafana-svc:3000/api/health; done"
+kubectl get hpa -w
+```
+
+Cuando el CPU pase del 50%, el número de réplicas sube (máximo 5). Al detener la carga, baja de nuevo a 2 tras unos minutos:
+
+```bash
+kubectl delete pod carga
 ```
 
 ### Rolling update y rollback (Deployment)
@@ -95,6 +113,7 @@ kubectl rollout undo deployment/grafana
 - **Pod:** unidad mínima de Kubernetes; contiene el contenedor de Grafana.
 - **ReplicaSet:** garantiza que siempre exista el número deseado de pods. Si uno falla o se elimina, crea otro.
 - **Deployment:** administra los ReplicaSets. Permite escalar, actualizar versiones sin caída (rolling update) y volver a una versión anterior (rollback).
+- **HorizontalPodAutoscaler (HPA):** ajusta automáticamente el número de réplicas del Deployment según el uso de CPU, entre un mínimo (2) y un máximo (5).
 - **Service NodePort:** expone los pods fuera del cluster y balancea el tráfico entre ellos.
 
 ## Usos
@@ -107,7 +126,7 @@ kubectl rollout undo deployment/grafana
 
 **Deployment + ReplicaSet:**
 - Alta disponibilidad: si un pod cae, el servicio sigue respondiendo.
-- Escalar horizontalmente ante más carga.
+- Escalar horizontalmente ante más carga, de forma automática con el HPA.
 - Actualizar versiones sin dejar el servicio caído y revertir si algo falla.
 
 ## Limpieza
