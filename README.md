@@ -2,13 +2,22 @@
 
 Despliegue de **Grafana** en un cluster local de **Minikube**, usando un **Deployment** (que gestiona un **ReplicaSet**), un **HorizontalPodAutoscaler** (mínimo 2, máximo 5 pods) y un **Service NodePort** para exponerlo vía web.
 
+> **Tarea 2 – GitOps con Argo CD:** ver la carpeta [`argocd-gitops/`](argocd-gitops/README.md).
+
 ## Estructura
 
 ```
-k8s/
+k8s/                          # Tarea 1: Deployment y ReplicaSet
 ├── grafana-deployment.yaml   # Deployment (arranca con 2 réplicas)
 ├── grafana-hpa.yaml          # Autoescalado: mínimo 2, máximo 5 pods
 └── grafana-service.yaml      # Service NodePort (puerto 30300)
+argocd-gitops/                # Tarea 2: despliegue con Argo CD (GitOps)
+├── manifests/
+│   ├── deployment.yml
+│   ├── service.yml
+│   └── hpa.yml
+├── application.yaml
+└── README.md
 ```
 
 ## Requisitos
