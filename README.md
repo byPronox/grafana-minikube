@@ -3,6 +3,8 @@
 Despliegue de **Grafana** en un cluster local de **Minikube**, usando un **Deployment** (que gestiona un **ReplicaSet**), un **HorizontalPodAutoscaler** (mínimo 2, máximo 5 pods) y un **Service NodePort** para exponerlo vía web.
 
 > **Tarea 2 – GitOps con Argo CD:** ver la carpeta [`argocd-gitops/`](argocd-gitops/README.md).
+>
+> **Tarea 3 – Despliegue progresivo con Argo Rollouts (Canary y Blue-Green):** ver la carpeta [`argo-rollouts/`](argo-rollouts/README.md).
 
 ## Estructura
 
@@ -17,6 +19,16 @@ argocd-gitops/                # Tarea 2: despliegue con Argo CD (GitOps)
 │   ├── service.yml
 │   └── hpa.yml
 ├── application.yaml
+└── README.md
+argo-rollouts/                # Tarea 3: Argo Rollouts (Canary y Blue-Green)
+├── 00-namespace.yaml
+├── canary/
+│   ├── rollout.yaml
+│   └── service.yaml
+├── bluegreen/
+│   ├── rollout.yaml
+│   ├── service-active.yaml
+│   └── service-preview.yaml
 └── README.md
 ```
 
