@@ -1,0 +1,7 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+# El archivo .terraform.lock.hcl SÍ se sube: fija la versión exacta del proveedor
